@@ -69,6 +69,7 @@
 -%}
 
 {%- capture quick_add -%}
+      {%- render 'pre-venda-data', product: product -%}
       <div class="card__quick{% if quick_inline %} card__quick--inline{% endif %}">
         {%- if product.has_only_default_variant -%}
           <button type="button" class="card__quick-btn card__quick-btn--full" data-quick-add="{{ first_variant.id }}">

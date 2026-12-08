@@ -1,0 +1,14 @@
+{%- comment -%}
+  Pré-venda (app ConvertriaCRM): data de chegada das variantes em pré-venda ativa, lida do metafield
+  convertria.pre_venda. O theme.js usa para mostrar "Pré-venda · produção em X dias" e para mandar a
+  propriedade "Pré-venda" no carrinho. Parâmetro: product.
+{%- endcomment -%}
+{%- capture pre_venda_entries -%}
+  {%- for v in product.variants -%}
+    {%- assign pv = v.metafields.convertria.pre_venda.value -%}
+    {%- if pv and pv.ativa -%}"{{ v.id }}":{{ pv.data_chegada | json }},{%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if pre_venda_entries != blank -%}
+  <script>window.theme.preVenda = Object.assign(window.theme.preVenda || {}, { {{ pre_venda_entries }} });</script>
+{%- endif -%}

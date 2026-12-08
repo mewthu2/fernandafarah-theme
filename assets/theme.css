@@ -2979,6 +2979,17 @@ input:focus-visible + label { outline: 1px solid var(--color-text); outline-offs
   gap: 0.8rem;
 }
 
+/* Pré-venda (app ConvertriaCRM): fixo acima do botão de comprar. */
+.pre-venda {
+  margin: 0 0 1rem;
+  padding: 0.9rem 1.2rem;
+  border: 1px solid var(--color-text);
+  font-size: 1.3rem;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.pre-venda[hidden] { display: none; }
+
 .product-form__error {
   margin-top: 1rem;
   color: #8a1c1c;

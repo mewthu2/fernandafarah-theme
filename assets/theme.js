@@ -326,7 +326,39 @@
     });
   };
 
+  /* Pré-venda (app ConvertriaCRM): theme.preVenda = { variantId: 'AAAA-MM-DD' } vem do snippet pre-venda-data.
+     Conta os dias no navegador, para não depender do cache da página; some depois da data. */
+  const preVendaInfo = (variantId) => {
+    const date = theme.preVenda?.[variantId];
+    if (!date) return null;
+    const [y, m, d] = date.split('-').map(Number);
+    const now = new Date();
+    const days = Math.round((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+    if (days < 0) return null;
+    const pad = (n) => String(n).padStart(2, '0');
+    const when = days === 0 ? 'chega hoje' : `produção em ${days} ${days === 1 ? 'dia' : 'dias'}`;
+    return { message: `Pré-venda · ${when}`, property: `chega em ${pad(d)}/${pad(m)}/${y}` };
+  };
+
+  const updatePreVenda = (product, variant) => {
+    const info = variant?.available ? preVendaInfo(variant.id) : null;
+    const message = $('[data-pre-venda]', product);
+    const input = $('[data-pre-venda-input]', product);
+    if (message) {
+      message.hidden = !info;
+      message.textContent = info ? info.message : '';
+    }
+    if (input) {
+      input.disabled = !info;
+      input.value = info ? info.property : '';
+    }
+  };
+
   const addToCart = async (items, button, { openCart = true } = {}) => {
+    items = items.map((item) => {
+      const info = preVendaInfo(item.id);
+      return info ? { ...item, properties: { ...(item.properties || {}), 'Pré-venda': info.property } } : item;
+    });
     button?.classList.add('is-loading');
     try {
       const res = await fetch(`${theme.routes.cartAdd}.js`, {
@@ -507,6 +539,7 @@
       const storySets = $$('[data-vs-options] fieldset', product);
       const idInput = $('[data-variant-id]', product);
       product._variantId = parseInt(idInput?.value || $('[data-vstories]', product)?.dataset.variantId, 10) || null;
+      updatePreVenda(product, variants.find((v) => v.id === product._variantId));
 
       const scrollToMedia = (mediaId) => {
         if (!mediaId || !mediaList) return;
@@ -528,6 +561,7 @@
         checkOptions(mainSets, selected);
         checkOptions(storySets, selected);
         const variant = variants.find((v) => v.options.every((opt, i) => opt === selected[i]));
+        updatePreVenda(product, variant);
         if (!variant) {
           product._variantId = null;
           setButtons(product, false, theme.strings.unavailable);

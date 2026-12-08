@@ -226,6 +226,9 @@
             <div class="product__buy" data-buy {{ block.shopify_attributes }}>
               {%- form 'product', product, class: 'product-form', data-product-form: '', novalidate: 'novalidate' -%}
                 <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+                <input type="hidden" name="properties[Pré-venda]" value="" data-pre-venda-input disabled>
+                {%- render 'pre-venda-data', product: product -%}
+                <p class="pre-venda" data-pre-venda hidden></p>
                 <div class="product-form__buttons">
                   <button
                     type="submit"
